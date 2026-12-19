@@ -1,0 +1,13 @@
+{% autoescape off %}Guten Tag {{ b.name }},
+
+Ihre Buchung {{ b.nummer_lesbar }} bei {{ mandant.name }} für {{ b.zeitraum_text }} ist storniert.
+{% if nachricht %}
+{{ nachricht }}
+{% endif %}
+Ob und welcher Betrag zurückgezahlt wird, richtet sich nach den Stornobedingungen:
+{{ storno_url }}
+
+Herzliche Grüße
+{{ mandant.gastgeber|default:mandant.name }}
+{{ mandant.name }}
+{% endautoescape %}

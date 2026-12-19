@@ -1,0 +1,8 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Willkommen{% endblock %}
+{% block content %}
+<h1>Websites für Ferienwohnungen im Allgäu</h1>
+<p>Eigene Seite mit Belegungskalender, Preisrechner und Direktbuchung. Abgeglichen mit Airbnb, Booking.com und FeWo-direkt.</p>
+<p class="vw-aktionen"><a class="vw-knopf" href="{% url 'account_login' %}">Anmelden</a>{% if demo %} <a class="vw-knopf vw-knopf--leise" href="{{ demo.vorschau_url }}">Demo ansehen</a>{% endif %}</p>
+<p><a href="{% url 'styleguide' %}">Alle 50 Layouts</a></p>
+{% endblock %}

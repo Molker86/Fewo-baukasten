@@ -1,0 +1,10 @@
+{% extends "website/basis.html" %}
+{% block titel %}{{ titel }} | {{ mandant.name }}{% endblock %}
+{% block inhalt %}
+<section class="abschnitt">
+  <div class="seite seite--schmal fliesstext">
+    <h1>{{ titel }}</h1>
+    {% if text %}{{ text|linebreaks }}{% else %}<p>Dieser Text wird gerade ergänzt. Bei Fragen erreichen Sie uns unter <a href="mailto:{{ mandant.email }}">{{ mandant.email }}</a>.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

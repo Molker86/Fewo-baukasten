@@ -1,0 +1,102 @@
+{% extends "verwaltung/basis.html" %}
+{% block titel %}Einstellungen{% endblock %}
+{% block inhalt %}
+<header class="vw-kopf"><h1>Einstellungen</h1></header>
+
+<section class="vw-block" id="buchung" aria-labelledby="buchung-titel">
+  <h2 id="buchung-titel">Buchungen</h2>
+  <form method="post" class="vw-formular">
+    {% csrf_token %}<input type="hidden" name="formular" value="buchung">
+    {% with feld=f.buchung.autobuchung %}
+    <div class="vw-schalter-zeile">
+      <input type="checkbox" class="vw-schalter" name="{{ feld.html_name }}" id="{{ feld.id_for_label }}"{% if feld.value %} checked{% endif %}>
+      <label for="{{ feld.id_for_label }}"><strong>{{ feld.label }}</strong><span>{{ feld.help_text }}</span></label>
+    </div>
+    {% endwith %}
+    <div class="vw-felder-3">
+      {% include "verwaltung/teile/feld.html" with feld=f.buchung.anzahlung_prozent %}
+      {% include "verwaltung/teile/feld.html" with feld=f.buchung.anzahlung_frist_tage %}
+      {% include "verwaltung/teile/feld.html" with feld=f.buchung.restzahlung_tage_vor_anreise %}
+    </div>
+    <button class="vw-knopf" type="submit">Speichern</button>
+  </form>
+</section>
+
+<section class="vw-block" id="bank" aria-labelledby="bank-titel">
+  <h2 id="bank-titel">Bankverbindung</h2>
+  <p class="vw-leise">Diese Daten stehen in der Buchungsbestätigung an Ihre Gäste.</p>
+  <form method="post" class="vw-formular">
+    {% csrf_token %}<input type="hidden" name="formular" value="bank">
+    <div class="vw-felder-2">
+      {% include "verwaltung/teile/feld.html" with feld=f.bank.kontoinhaber %}
+      {% include "verwaltung/teile/feld.html" with feld=f.bank.iban %}
+      {% include "verwaltung/teile/feld.html" with feld=f.bank.bic %}
+      {% include "verwaltung/teile/feld.html" with feld=f.bank.bank %}
+    </div>
+    <button class="vw-knopf" type="submit">Speichern</button>
+  </form>
+</section>
+
+<section class="vw-block" id="kontakt" aria-labelledby="kontakt-titel">
+  <h2 id="kontakt-titel">Kontakt</h2>
+  <form method="post" class="vw-formular">
+    {% csrf_token %}<input type="hidden" name="formular" value="kontakt">
+    <div class="vw-felder-2">
+      {% include "verwaltung/teile/feld.html" with feld=f.kontakt.gastgeber %}
+      {% include "verwaltung/teile/feld.html" with feld=f.kontakt.email %}
+      {% include "verwaltung/teile/feld.html" with feld=f.kontakt.telefon %}
+    </div>
+    {% include "verwaltung/teile/feld.html" with feld=f.kontakt.gastgeber_satz %}
+    <button class="vw-knopf" type="submit">Speichern</button>
+  </form>
+</section>
+
+<section class="vw-block" id="kalender" aria-labelledby="kalender-titel">
+  <h2 id="kalender-titel">Kalender verbinden</h2>
+  {% for eintrag in wohnungen %}
+  <div class="vw-kalenderlinks">
+    {% if wohnungen|length > 1 %}<h3>{{ eintrag.w.name }}</h3>{% endif %}
+    <div class="vw-feld">
+      <label for="export-{{ eintrag.w.pk }}">Ihr Kalender-Link für Google Kalender, Apple und Outlook</label>
+      <div class="vw-kopieren"><input id="export-{{ eintrag.w.pk }}" value="{{ eintrag.export }}" readonly data-kopierfeld><button class="vw-knopf vw-knopf--leise" type="button" data-kopieren="export-{{ eintrag.w.pk }}">Kopieren</button></div>
+      <p class="vw-feld__hilfe">Der Link zeigt nur „Belegt“, keine Namen. Geben Sie ihn nicht weiter.</p>
+    </div>
+    <details class="vw-anleitung">
+      <summary>So abonnieren Sie den Kalender in Google Kalender</summary>
+      <ol>
+        <li>Öffnen Sie Google Kalender am Computer.</li>
+        <li>Klicken Sie links neben „Weitere Kalender“ auf das Plus und dann auf „Per URL“.</li>
+        <li>Fügen Sie den Link ein und klicken Sie auf „Kalender hinzufügen“.</li>
+      </ol>
+      <p class="vw-leise">Google holt abonnierte Kalender nur alle paar Stunden ab, bis zu 12 Stunden. Tagesaktuell ist immer der Kalender hier im Vermieterbereich.</p>
+    </details>
+    <h3 class="vw-zwischen">Portale</h3>
+    {% for fk in eintrag.fremd %}
+    <div class="vw-portal{% if fk.letzter_fehler %} vw-portal--fehler{% endif %}">
+      <div>
+        <p class="vw-portal__name">{{ fk.name }}</p>
+        <p class="vw-leise">{% if fk.letzter_fehler %}{{ fk.letzter_fehler }}{% elif fk.letzter_abgleich %}Zuletzt abgeglichen {{ fk.letzter_abgleich|date:"j.n.Y, H:i" }} Uhr{% else %}Noch nicht abgeglichen{% endif %}</p>
+        <p class="vw-feld__hilfe">Diesen Link tragen Sie bei {{ fk.name }} als Kalender zum Importieren ein:</p>
+        <div class="vw-kopieren"><input id="portal-{{ fk.pk }}" value="{{ eintrag.export }}?ohne={{ fk.pk }}" readonly data-kopierfeld aria-label="Link für {{ fk.name }}"><button class="vw-knopf vw-knopf--leise" type="button" data-kopieren="portal-{{ fk.pk }}">Kopieren</button></div>
+      </div>
+      <div class="vw-portal__aktionen">
+        <form method="post">{% csrf_token %}<input type="hidden" name="formular" value="fremd_abgleich"><input type="hidden" name="fremdkalender" value="{{ fk.pk }}"><button class="vw-knopf vw-knopf--leise" type="submit">Jetzt abgleichen</button></form>
+        <form method="post">{% csrf_token %}<input type="hidden" name="formular" value="fremd_loeschen"><input type="hidden" name="fremdkalender" value="{{ fk.pk }}"><button class="vw-knopf vw-knopf--text" type="submit">Entfernen</button></form>
+      </div>
+    </div>
+    {% empty %}<p class="vw-leise">Noch kein Portal verbunden.</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <form method="post" class="vw-formular vw-portal-neu">
+    {% csrf_token %}<input type="hidden" name="formular" value="fremd_neu">
+    <h3>Portal hinzufügen</h3>
+    <p class="vw-leise">Den Kalender-Link finden Sie bei Airbnb unter Kalender, Verfügbarkeit, „Kalender verbinden“, bei Booking.com unter Preise und Verfügbarkeit, „Kalender synchronisieren“.</p>
+    {% if fremd_form.wohnung.is_hidden %}{{ fremd_form.wohnung }}{% else %}{% include "verwaltung/teile/feld.html" with feld=fremd_form.wohnung %}{% endif %}
+    <div class="vw-felder-2">
+      {% include "verwaltung/teile/feld.html" with feld=fremd_form.name %}
+      {% include "verwaltung/teile/feld.html" with feld=fremd_form.url %}
+    </div>
+    <button class="vw-knopf" type="submit">Verbinden</button>
+  </form>
+</section>
+{% endblock %}

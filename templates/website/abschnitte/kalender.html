@@ -1,0 +1,66 @@
+{% load format %}
+<section class="abschnitt abschnitt--buchen" id="buchen" aria-labelledby="buchen-titel">
+  <div class="seite">
+    <div class="abschnitt__kopf">
+      <h2 id="buchen-titel">Freie Termine und Preise</h2>
+      <p>{% if mandant.autobuchung %}Wählen Sie Ihre Tage im Kalender. Sie sehen sofort den Gesamtpreis und können direkt buchen.{% else %}Wählen Sie Ihre Tage im Kalender. Sie sehen sofort den Gesamtpreis, Ihre Anfrage ist unverbindlich.{% endif %}</p>
+    </div>
+    <div class="buchen">
+      <div class="buchen__kalender">
+        <div class="kalender" data-kalender data-quelle="{% url 'website:verfuegbarkeit' wohnung.slug %}" data-preis="{% url 'website:preis' wohnung.slug %}" data-formular="#anfrage">
+          <div class="kalender__kopf">
+            <button type="button" class="kalender__blaettern" data-zurueck aria-label="Früherer Monat" disabled>‹</button>
+            <p class="kalender__hinweis" data-hinweis aria-live="polite">Der Kalender lädt.</p>
+            <button type="button" class="kalender__blaettern" data-vor aria-label="Späterer Monat" disabled>›</button>
+          </div>
+          <div class="kalender__monate" data-monate></div>
+          <div class="kalender__fuss">
+            <ul class="kalender__legende">
+              <li><span class="muster muster--frei"></span>frei</li>
+              <li><span class="muster muster--belegt"></span>belegt</li>
+              <li><span class="muster muster--auswahl"></span>Ihre Auswahl</li>
+            </ul>
+            <button type="button" class="kalender__zuruecksetzen" data-zuruecksetzen hidden>Auswahl löschen</button>
+          </div>
+          <noscript><p>Tragen Sie Ihre Wunschtage einfach ins Formular ein.</p></noscript>
+        </div>
+        <div class="saisons">
+          <h3>Preise pro Nacht</h3>
+          <table class="saisons__tabelle">
+            <tbody>
+            {% for s in preisliste %}
+              <tr><th scope="row">{{ s.name }}<span>{{ s.zeitraum }}</span></th><td>{{ s.preis|euro }}</td><td>ab {{ s.mindestnaechte }} Nächten{% if s.anreisetage %}, Anreise {{ s.anreisetage }}{% endif %}</td></tr>
+            {% endfor %}
+              <tr><th scope="row">{% if preisliste %}Übrige Zeit{% else %}Ganzjährig{% endif %}</th><td>{{ wohnung.grundpreis|euro }}</td><td>ab {{ wohnung.mindestnaechte }} Nächten</td></tr>
+            </tbody>
+          </table>
+          <p class="klein">Preise für bis zu {{ wohnung.personen_inklusive }} Personen{% if wohnung.preis_weitere_person %}, jede weitere Person {{ wohnung.preis_weitere_person|euro }} pro Nacht{% endif %}.{% if wohnung.endreinigung %} Endreinigung einmalig {{ wohnung.endreinigung|euro }}.{% endif %}</p>
+        </div>
+      </div>
+      <form class="buchen__formular" id="anfrage" method="post" action="{% url 'website:anfrage' wohnung.slug %}#buchen">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="meldung meldung--fehler" role="alert">{% for fehler in form.non_field_errors %}<p>{{ fehler }}</p>{% endfor %}</div>{% endif %}
+        <div class="felder-2">
+          {% include "website/teile/feld.html" with feld=form.anreise %}
+          {% include "website/teile/feld.html" with feld=form.abreise %}
+        </div>
+        <div class="felder-2">
+          {% include "website/teile/feld.html" with feld=form.erwachsene %}
+          {% include "website/teile/feld.html" with feld=form.kinder %}
+        </div>
+        {% if form.haustier %}<label class="haken">{{ form.haustier }} <span>{{ form.haustier.label }}</span></label>{% endif %}
+        <div class="preisbox" data-preisbox aria-live="polite"><p class="preisbox__leer">Wählen Sie An- und Abreise, dann sehen Sie hier den Gesamtpreis.</p></div>
+        <fieldset class="kontakt">
+          <legend>Ihre Angaben</legend>
+          {% include "website/teile/feld.html" with feld=form.name %}
+          {% include "website/teile/feld.html" with feld=form.email %}
+          {% include "website/teile/feld.html" with feld=form.telefon %}
+          {% include "website/teile/feld.html" with feld=form.nachricht %}
+        </fieldset>
+        <div class="feld feld--honig" aria-hidden="true"><label for="{{ form.webseite.id_for_label }}">{{ form.webseite.label }}</label><input type="text" name="webseite" id="{{ form.webseite.id_for_label }}" tabindex="-1" autocomplete="off"></div>
+        <button class="knopf knopf--breit" type="submit">{% if mandant.autobuchung %}Zahlungspflichtig buchen{% else %}Unverbindlich anfragen{% endif %}</button>
+        <p class="klein">{% if mandant.autobuchung %}Mit der Buchung gelten die <a href="{% url 'website:stornobedingungen' %}">Stornobedingungen</a>. Sie bekommen sofort eine Bestätigung mit den Zahlungsdaten.{% else %}{{ mandant.gastgeber|default:"Der Gastgeber" }} meldet sich bei Ihnen. Verbindlich wird es erst mit der Zusage.{% endif %} Ihre Angaben dienen nur dieser Buchung, mehr im <a href="{% url 'website:datenschutz' %}">Datenschutz</a>.</p>
+      </form>
+    </div>
+  </div>
+</section>

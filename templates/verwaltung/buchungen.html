@@ -1,0 +1,24 @@
+{% extends "verwaltung/basis.html" %}{% load format %}
+{% block titel %}Buchungen{% endblock %}
+{% block inhalt %}
+<header class="vw-kopf"><h1>Buchungen</h1></header>
+<nav class="vw-reiter" aria-label="Buchungen filtern">
+  {% for schluessel, text, zahl in reiter %}<a href="?zeige={{ schluessel }}"{% if ansicht == schluessel %} aria-current="page"{% endif %}>{{ text }}{% if zahl %} <span class="vw-zahl">{{ zahl }}</span>{% endif %}</a>{% endfor %}
+</nav>
+<form class="vw-suche" method="get" role="search">
+  <input type="hidden" name="zeige" value="{{ ansicht }}">
+  <label class="vw-unsichtbar" for="suche">Suchen</label>
+  <input id="suche" name="q" value="{{ suche }}" placeholder="Name, E-Mail oder Nummer" type="search">
+  <button class="vw-knopf vw-knopf--leise" type="submit">Suchen</button>
+</form>
+<ul class="vw-liste vw-liste--gross">
+{% for b in liste %}
+  <li><a class="vw-zeile" href="{% url 'verwaltung:buchung' b.pk %}">
+    <span class="vw-zeile__datum">{{ b.anreise|date:"j.n.Y" }}<small>{{ b.anreise|date:"l" }}</small></span>
+    <span class="vw-zeile__haupt">{{ b.name }}<small>{{ b.zeitraum_text }}, {{ b|gaeste }}</small></span>
+    <span class="vw-zeile__betrag">{{ b.zu_zahlen|euro }}</span>
+    <span class="vw-status vw-status--{{ b.status }}">{{ b.get_status_display }}</span>
+  </a></li>
+{% empty %}<li class="vw-leer">{% if suche %}Nichts gefunden zu „{{ suche }}“.{% else %}Hier ist noch nichts.{% endif %}</li>{% endfor %}
+</ul>
+{% endblock %}

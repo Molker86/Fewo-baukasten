@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block titel %}{{ mandant.name }}{% endblock %}</title>
+<meta name="description" content="{% block beschreibung %}{{ mandant.name }}{% endblock %}">
+{% if request.ist_vorschau %}<meta name="robots" content="noindex">{% endif %}
+<meta name="theme-color" content="{% block themenfarbe %}#ffffff{% endblock %}">
+{% for schrift in d.schriften %}<link rel="preload" href="{% static 'fonts/'|add:schrift %}" as="font" type="font/woff2" crossorigin>
+{% endfor %}<link rel="stylesheet" href="{% static 'css/website.css' %}">
+{% block kopfzusatz %}{% endblock %}
+</head>
+<body data-stimmung="{{ d.stimmung }}" data-bilder="{{ d.bilder_stil }}" class="{% block body_klasse %}{% endblock %}">
+<a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
+{% if request.ist_vorschau %}<p class="vorschau-hinweis">Vorschau{% if d.layout %}: Layout {{ d.layout.nr }} {{ d.layout.name }}{% endif %}. Diese Seite ist für Suchmaschinen gesperrt.</p>{% endif %}
+<header class="kopf">
+  <a class="kopf__name" href="{% url 'website:start' %}">{{ mandant.name }}</a>
+  <nav class="kopf__nav" aria-label="Seitenbereiche">
+    {% block nav %}{% if mehrere_wohnungen %}<a class="knopf knopf--klein kopf__knopf" href="{% url 'website:start' %}#wohnungen">Unsere Wohnungen</a>{% else %}<a class="knopf knopf--klein kopf__knopf" href="{% url 'website:start' %}#buchen">Freie Termine</a>{% endif %}{% endblock %}
+  </nav>
+</header>
+<main id="inhalt">
+{% block inhalt %}{% endblock %}
+</main>
+<footer class="fuss">
+  <div class="seite fuss__innen">
+    <div>
+      <p class="fuss__name">{{ mandant.name }}</p>
+      {% if mandant.gastgeber %}<p>{{ mandant.gastgeber }}</p>{% endif %}
+      {% if mandant.telefon %}<p><a href="tel:{{ mandant.telefon|cut:' ' }}">{{ mandant.telefon }}</a></p>{% endif %}
+      <p><a href="mailto:{{ mandant.email }}">{{ mandant.email }}</a></p>
+    </div>
+    <nav aria-label="Rechtliches" class="fuss__links">
+      <a href="{% url 'website:impressum' %}">Impressum</a>
+      <a href="{% url 'website:datenschutz' %}">Datenschutz</a>
+      <a href="{% url 'website:stornobedingungen' %}">Stornobedingungen</a>
+      {% if mandant.registrierungsnummer %}<p class="fuss__nummer">Registrierungsnummer {{ mandant.registrierungsnummer }}</p>{% endif %}
+    </nav>
+  </div>
+</footer>
+{% block leiste %}{% endblock %}
+<script src="{% static 'js/website.js' %}" defer></script>
+</body>
+</html>

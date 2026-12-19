@@ -1,0 +1,85 @@
+{% extends "verwaltung/basis.html" %}{% load bilder %}
+{% block titel %}Website{% endblock %}
+{% block inhalt %}
+<header class="vw-kopf vw-kopf--zeile">
+  <h1>Ihre Website</h1>
+  <a class="vw-knopf" href="{{ m.website_url }}" target="_blank" rel="noopener">Website ansehen</a>
+</header>
+
+<section class="vw-block" id="hintergrund" aria-labelledby="hintergrund-titel">
+  <h2 id="hintergrund-titel">Hintergrundbild</h2>
+  {% if m.hintergrund_varianten.groessen %}
+  <div class="vw-fokus" data-fokus>
+    <div class="vw-fokus__bild">
+      <img src="{% bild_url m.hintergrund_varianten 1280 %}" alt="Ihr Hintergrundbild" data-fokus-bild>
+      <span class="vw-fokus__punkt" style="left: {{ m.fokus_x }}%; top: {{ m.fokus_y }}%" data-fokus-punkt></span>
+    </div>
+    <div class="vw-fokus__vorschau">
+      <figure><span class="vw-fokus__rahmen vw-fokus__rahmen--handy"><img src="{% bild_url m.hintergrund_varianten 640 %}" alt="" style="object-position: {{ m.fokus_x }}% {{ m.fokus_y }}%" data-fokus-vorschau></span><figcaption>Handy</figcaption></figure>
+      <figure><span class="vw-fokus__rahmen vw-fokus__rahmen--laptop"><img src="{% bild_url m.hintergrund_varianten 640 %}" alt="" style="object-position: {{ m.fokus_x }}% {{ m.fokus_y }}%" data-fokus-vorschau></span><figcaption>Laptop</figcaption></figure>
+    </div>
+  </div>
+  <form method="post" class="vw-fokus__formular">
+    {% csrf_token %}<input type="hidden" name="formular" value="fokus">
+    <input type="hidden" name="fokus_x" value="{{ m.fokus_x }}" data-fokus-x><input type="hidden" name="fokus_y" value="{{ m.fokus_y }}" data-fokus-y>
+    <p class="vw-leise">Tippen Sie auf das Wichtigste im Bild, zum Beispiel den Gipfel. Dieser Punkt bleibt auf jedem Bildschirm sichtbar.</p>
+    <button class="vw-knopf" type="submit">Ausschnitt speichern</button>
+  </form>
+  {% if m.hintergrund_varianten.breite < 1920 %}<div class="vw-hinweis vw-hinweis--achtung"><p>Dieses Bild ist {{ m.hintergrund_varianten.breite }} Pixel breit. Auf großen Bildschirmen kann es etwas weich wirken. Ein Foto ab 2.400 Pixel Breite sieht überall scharf aus.</p></div>{% endif %}
+  {% else %}
+  <p class="vw-leise">Noch kein eigenes Hintergrundbild. Ihre Seite zeigt oben das erste Foto der Wohnung.</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="vw-upload">
+    {% csrf_token %}<input type="hidden" name="formular" value="hintergrund">
+    <label class="vw-upload__feld">
+      <span class="vw-upload__titel">{% if m.hintergrund %}Anderes Bild wählen{% else %}Bild wählen{% endif %}</span>
+      <span class="vw-upload__datei" data-dateiname>JPEG, PNG, WebP oder HEIC vom iPhone, bis 30 MB</span>
+      <input type="file" name="hintergrund" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" required data-datei>
+    </label>
+    {% for fehler in hintergrund_form.hintergrund.errors %}<p class="vw-feld__fehler">{{ fehler }}</p>{% endfor %}
+    <p class="vw-leise">Am schönsten ist ein Foto im Querformat ab 2.400 Pixel Breite, das schafft jedes aktuelle Handy.</p>
+    <button class="vw-knopf" type="submit">Hochladen</button>
+  </form>
+  {% if m.hintergrund %}<form method="post">{% csrf_token %}<input type="hidden" name="formular" value="hintergrund_entfernen"><button class="vw-knopf vw-knopf--text" type="submit">Hintergrundbild entfernen</button></form>{% endif %}
+</section>
+
+<section class="vw-block" id="layout" aria-labelledby="layout-titel">
+  <h2 id="layout-titel">Layout</h2>
+  {% if aktuell %}<p>Auf Ihrer Seite: <strong>{{ aktuell.nr }} {{ aktuell.name }}</strong>. Mit „Vorschau“ sehen Sie jedes Layout mit Ihren eigenen Fotos, bevor Sie wechseln.</p>{% endif %}
+  <form method="post" class="vw-stilfinder">
+    {% csrf_token %}<input type="hidden" name="formular" value="stil">
+    {% include "verwaltung/teile/feld.html" with feld=stil_form.wunsch %}
+    <button class="vw-knopf vw-knopf--leise" type="submit">Passende Layouts finden</button>
+  </form>
+  {% if vorschlaege %}
+  <div class="vw-vorschlaege">
+    <h3>Diese drei passen zu Ihrer Beschreibung</h3>
+    <ul class="vw-layouts">{% for k in karten %}{% for v in vorschlaege %}{% if v.nr == k.nr %}{% include "verwaltung/teile/layout_karte.html" %}{% endif %}{% endfor %}{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <div class="vw-filter" data-filter hidden>
+    <button type="button" aria-pressed="true" data-filter-wert="">Alle 50</button>
+    {% for schluessel, eintrag in aufbauten.items %}<button type="button" aria-pressed="false" data-filter-wert="{{ schluessel }}">{{ eintrag.name }}</button>{% endfor %}
+  </div>
+  <ul class="vw-layouts" data-layouts>{% for k in karten %}{% include "verwaltung/teile/layout_karte.html" %}{% endfor %}</ul>
+</section>
+
+<section class="vw-block" id="feinschliff" aria-labelledby="feinschliff-titel">
+  <h2 id="feinschliff-titel">Feinschliff</h2>
+  <form method="post" class="vw-formular vw-formular--zeile">
+    {% csrf_token %}<input type="hidden" name="formular" value="feinschliff">
+    {% include "verwaltung/teile/feld.html" with feld=feinschliff_form.bilder_stil %}
+    {% include "verwaltung/teile/feld.html" with feld=feinschliff_form.folge %}
+    <button class="vw-knopf" type="submit">Speichern</button>
+  </form>
+</section>
+
+<section class="vw-block" id="begruessung" aria-labelledby="begruessung-titel">
+  <h2 id="begruessung-titel">Begrüßung</h2>
+  <form method="post" class="vw-formular">
+    {% csrf_token %}<input type="hidden" name="formular" value="willkommen">
+    {% include "verwaltung/teile/feld.html" with feld=willkommen_form.willkommen %}
+    <button class="vw-knopf" type="submit">Speichern</button>
+  </form>
+</section>
+{% endblock %}

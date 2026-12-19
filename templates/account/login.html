@@ -1,0 +1,33 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Anmelden{% endblock head_title %}
+{% block content %}
+<h1>Anmelden</h1>
+<p class="vw-leise">Hier verwalten Sie Ihre Buchungen und Ihre Website.</p>
+<form method="post" action="{% url 'account_login' %}" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="vw-meldung vw-meldung--error" role="alert">{% for fehler in form.non_field_errors %}{{ fehler }} {% endfor %}</div>{% endif %}
+  <p>
+    <label for="{{ form.login.id_for_label }}">E-Mail-Adresse</label>
+    <input type="email" name="login" id="{{ form.login.id_for_label }}" value="{{ form.login.value|default_if_none:'' }}" autocomplete="email" autocapitalize="none" required autofocus>
+    {% for fehler in form.login.errors %}<span class="vw-feld__fehler">{{ fehler }}</span>{% endfor %}
+  </p>
+  <p>
+    <label for="{{ form.password.id_for_label }}">Passwort</label>
+    <input type="password" name="password" id="{{ form.password.id_for_label }}" autocomplete="current-password" required>
+    {% for fehler in form.password.errors %}<span class="vw-feld__fehler">{{ fehler }}</span>{% endfor %}
+  </p>
+  {% if form.remember %}<p><input type="checkbox" name="remember" id="{{ form.remember.id_for_label }}"{% if form.remember.value %} checked{% endif %}> <label for="{{ form.remember.id_for_label }}">Angemeldet bleiben</label></p>{% endif %}
+  {{ redirect_field }}
+  <button type="submit">Anmelden</button>
+</form>
+<p><a href="{% url 'account_reset_password' %}">Passwort vergessen?</a></p>
+{% if PASSKEY_LOGIN_ENABLED %}
+<hr>
+<p class="vw-leise">Schon einen Passkey eingerichtet? Dann geht es ohne Passwort, mit Fingerabdruck oder Gesichtserkennung.</p>
+<button type="submit" form="mfa_login" id="passkey_login" class="vw-knopf vw-knopf--leise">Mit Passkey anmelden</button>
+{% endif %}
+{% endblock content %}
+{% block extra_body %}
+{{ block.super }}
+{% if PASSKEY_LOGIN_ENABLED %}{% include "mfa/webauthn/snippets/login_script.html" with button_id="passkey_login" %}{% endif %}
+{% endblock %}

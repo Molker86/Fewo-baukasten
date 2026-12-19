@@ -1,0 +1,63 @@
+{% load format bilder %}
+<header class="hero" data-aufbau="{{ d.aufbau }}" style="--fokus-x: {{ fokus.0 }}%; --fokus-y: {{ fokus.1 }}%">
+  <div class="hero__bild">
+    {% if d.aufbau == "stubenfenster" %}<div class="hero__bogen">{% endif %}
+    {% if hero %}{% bild hero hero_text sizes="100vw" klasse="hero__foto" lazy=False breite=1920 %}{% else %}<div class="hero__foto hero__foto--leer" role="img" aria-label="Noch kein Foto"></div>{% endif %}
+    {% if d.aufbau == "stubenfenster" %}</div>{% endif %}
+    {% if d.aufbau == "gipfelkette" %}
+    <svg class="hero__kamm" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="hero__kamm-hinten" d="M0 150 L90 118 L160 132 L250 84 L330 112 L410 62 L470 90 L560 40 L640 96 L720 70 L800 104 L880 58 L960 92 L1040 50 L1120 98 L1200 74 L1290 112 L1370 86 L1440 104 L1440 240 L0 240 Z"/>
+      <path class="hero__kamm-vorne" d="M0 196 L110 170 L200 186 L300 150 L390 176 L480 140 L590 182 L690 160 L780 190 L880 154 L980 184 L1080 162 L1180 192 L1290 166 L1380 186 L1440 176 L1440 240 L0 240 Z"/>
+    </svg>
+    {% endif %}
+  </div>
+  {% if d.aufbau == "mosaik" and mosaik_fotos %}
+  <div class="hero__mosaik">
+    {% for f in mosaik_fotos %}{% bild f.varianten f.bildtext sizes="(min-width: 48rem) 30vw, 50vw" klasse="hero__mosaik-bild" lazy=False breite=1280 fokus_x=f.fokus_x fokus_y=f.fokus_y %}{% endfor %}
+  </div>
+  {% endif %}
+  <div class="hero__text">
+    {% if wohnung %}
+    {% if wohnung.ort %}<p class="hero__ort">{{ wohnung.ort }}</p>{% endif %}
+    <h1 class="hero__titel">{{ wohnung.name }}</h1>
+    {% if wohnung.kurztext %}<p class="hero__unterzeile">{{ wohnung.kurztext }}</p>{% endif %}
+    {% if d.aufbau == "almbrief" and mandant.willkommen %}
+    <div class="hero__brief">{{ mandant.willkommen|linebreaks }}{% if mandant.gastgeber %}<p class="hero__gruss">{{ mandant.gastgeber }}</p>{% endif %}</div>
+    {% endif %}
+    <ul class="hero__fakten">
+      <li>bis {{ wohnung.max_gaeste }} Gäste</li>
+      <li>{{ wohnung.schlafzimmer }} Schlafzimmer</li>
+      {% if wohnung.flaeche_m2 %}<li>{{ wohnung.flaeche_m2 }} m²</li>{% endif %}
+      {% if wohnung.haustiere_erlaubt %}<li>Hunde willkommen</li>{% endif %}
+    </ul>
+    <div class="hero__aktion">
+      <a class="knopf" href="#buchen">Freie Termine ansehen</a>
+      <p class="hero__preis">ab <strong>{{ wohnung.ab_preis|euro }}</strong> pro Nacht</p>
+    </div>
+    {% else %}
+    {% if ort %}<p class="hero__ort">{{ ort }}</p>{% endif %}
+    <h1 class="hero__titel">{{ mandant.name }}</h1>
+    <p class="hero__unterzeile">{{ wohnungen|length }} Ferienwohnungen{% if mandant.gastgeber %} bei {{ mandant.gastgeber }}{% endif %}</p>
+    {% if d.aufbau == "almbrief" and mandant.willkommen %}
+    <div class="hero__brief">{{ mandant.willkommen|linebreaks }}{% if mandant.gastgeber %}<p class="hero__gruss">{{ mandant.gastgeber }}</p>{% endif %}</div>
+    {% endif %}
+    <div class="hero__aktion">
+      <a class="knopf" href="#wohnungen">Wohnungen ansehen</a>
+      {% if ab_preis %}<p class="hero__preis">ab <strong>{{ ab_preis|euro }}</strong> pro Nacht</p>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% if d.aufbau == "buchungskarte" and wohnung %}
+  <form class="hero__karte" method="get" action="#buchen">
+    <p class="hero__karte-titel">Wann möchten Sie kommen?</p>
+    <div class="felder-2">
+      <div class="feld"><label for="karte-anreise">Anreise</label><input id="karte-anreise" type="date" name="anreise" value="{{ form.anreise.value|default_if_none:'' }}"></div>
+      <div class="feld"><label for="karte-abreise">Abreise</label><input id="karte-abreise" type="date" name="abreise" value="{{ form.abreise.value|default_if_none:'' }}"></div>
+    </div>
+    <div class="feld"><label for="karte-gaeste">Erwachsene</label>
+      <select id="karte-gaeste" name="erwachsene">{% for wert, text in form.fields.erwachsene.choices %}<option value="{{ wert }}"{% if wert == 2 %} selected{% endif %}>{{ text }}</option>{% endfor %}</select>
+    </div>
+    <button class="knopf knopf--breit" type="submit">Verfügbarkeit prüfen</button>
+  </form>
+  {% endif %}
+</header>

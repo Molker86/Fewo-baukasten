@@ -1,0 +1,15 @@
+{% load format %}{% if wohnung.lage or wohnung.anschrift %}
+<section class="abschnitt abschnitt--lage" id="lage" aria-labelledby="lage-titel">
+  <div class="seite seite--zweispaltig">
+    <div class="fliesstext">
+      <h2 id="lage-titel">Lage und Anreise</h2>
+      {{ wohnung.lage|linebreaks }}
+    </div>
+    <div class="lage__kasten">
+      {% if wohnung.anschrift %}<address>{{ wohnung.anschrift|linebreaksbr }}</address>
+      <p><a class="knopf knopf--leise" href="https://www.openstreetmap.org/search?query={{ wohnung.anschrift|urlencode }}" target="_blank" rel="noopener">Auf der Karte ansehen</a></p>{% endif %}
+      <p>Anreise ab {{ wohnung.anreise_ab|uhrzeit }}<br>Abreise bis {{ wohnung.abreise_bis|uhrzeit }}</p>
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,27 @@
+{% extends "website/basis.html" %}{% load format %}
+{% block titel %}Danke | {{ mandant.name }}{% endblock %}
+{% block inhalt %}
+<section class="abschnitt">
+  <div class="seite seite--schmal danke">
+    {% if buchung %}
+      {% if buchung.status == "bestaetigt" %}
+        <h1>Ihre Buchung ist bestätigt</h1>
+        <p>Vielen Dank, {{ buchung.name }}. Die Bestätigung mit allen Zahlungsdaten ist unterwegs an {{ buchung.email }}.</p>
+      {% else %}
+        <h1>Danke für Ihre Anfrage</h1>
+        <p>{{ mandant.gastgeber|default:"Der Gastgeber" }} prüft Ihre Anfrage und meldet sich bei Ihnen. Eine Kopie ist unterwegs an {{ buchung.email }}.</p>
+      {% endif %}
+      <dl class="danke__daten">
+        <div><dt>Zeitraum</dt><dd>{{ buchung.zeitraum_text }}</dd></div>
+        <div><dt>Gäste</dt><dd>{{ buchung|gaeste }}</dd></div>
+        <div><dt>Gesamtbetrag</dt><dd>{{ buchung.zu_zahlen|euro }}{% if buchung.kurbeitrag %} <span class="klein">inklusive Kurbeitrag</span>{% endif %}</dd></div>
+        <div><dt>Ihre Nummer</dt><dd>{{ buchung.nummer_lesbar }}</dd></div>
+      </dl>
+    {% else %}
+      <h1>Danke für Ihre Nachricht</h1>
+      <p>Wir melden uns bei Ihnen.</p>
+    {% endif %}
+    <p><a class="knopf knopf--leise" href="{% url 'website:start' %}">Zurück zur Startseite</a></p>
+  </div>
+</section>
+{% endblock %}

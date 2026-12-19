@@ -1,0 +1,45 @@
+{% extends "verwaltung/basis.html" %}{% load format %}
+{% block titel %}Start{% endblock %}
+{% block inhalt %}
+<header class="vw-kopf">
+  <h1>{{ gruss }}{% if request.vm.gastgeber %}, {{ request.vm.gastgeber }}{% endif %}</h1>
+  <p class="vw-leise">{{ heute|datum_lang }}</p>
+</header>
+{% if ohne_zweiten_faktor %}
+<div class="vw-hinweis">
+  <p><strong>Schützen Sie Ihr Konto zusätzlich.</strong> Mit einem zweiten Faktor kommt niemand an Ihre Buchungen, auch wenn jemand Ihr Passwort kennt. Das Einrichten dauert zwei Minuten.</p>
+  <a class="vw-knopf vw-knopf--leise" href="{% url 'mfa_index' %}">Jetzt einrichten</a>
+</div>
+{% endif %}
+{% for fk in kalender_fehler %}
+<div class="vw-hinweis vw-hinweis--achtung">
+  <p><strong>Der Kalender von {{ fk.name }} lässt sich gerade nicht abgleichen.</strong> {{ fk.letzter_fehler }}</p>
+  <a class="vw-knopf vw-knopf--leise" href="{% url 'verwaltung:einstellungen' %}#kalender">Kalender prüfen</a>
+</div>
+{% endfor %}
+<section class="vw-block" aria-labelledby="offen-titel">
+  <h2 id="offen-titel">Offene Anfragen{% if offene %} <span class="vw-zahl">{{ offene|length }}</span>{% endif %}</h2>
+  <div class="vw-anfragen">
+  {% for b in offene %}{% include "verwaltung/teile/anfrage.html" %}{% empty %}<p class="vw-leer">Keine offenen Anfragen. Neue Anfragen bekommen Sie auch per E-Mail.</p>{% endfor %}
+  </div>
+</section>
+<div class="vw-spalten">
+  <section class="vw-block" aria-labelledby="heute-titel">
+    <h2 id="heute-titel">Heute</h2>
+    <dl class="vw-heute">
+      <div><dt>Anreisen</dt><dd><span class="vw-heute__zahl">{{ anreisen_heute|length }}</span>{% for b in anreisen_heute %}<a href="{% url 'verwaltung:buchung' b.pk %}">{{ b.name }}</a>{% endfor %}</dd></div>
+      <div><dt>Abreisen</dt><dd><span class="vw-heute__zahl">{{ abreisen_heute|length }}</span>{% for b in abreisen_heute %}<a href="{% url 'verwaltung:buchung' b.pk %}">{{ b.name }}</a>{% endfor %}</dd></div>
+      <div><dt>Im Haus</dt><dd><span class="vw-heute__zahl">{{ im_haus|length }}</span>{% for b in im_haus %}<a href="{% url 'verwaltung:buchung' b.pk %}">{{ b.name }}<small> bis {{ b.abreise|date:"j.n." }}</small></a>{% endfor %}</dd></div>
+    </dl>
+  </section>
+  <section class="vw-block" aria-labelledby="naechste-titel">
+    <h2 id="naechste-titel">Nächste Anreisen</h2>
+    <ul class="vw-liste">
+    {% for b in naechste %}
+      <li><a class="vw-zeile" href="{% url 'verwaltung:buchung' b.pk %}"><span class="vw-zeile__datum">{{ b.anreise|date:"j.n." }}<small>{{ b.anreise|date:"l" }}</small></span><span class="vw-zeile__haupt">{{ b.name }}<small>{{ b.naechte }} Nächte, {{ b|gaeste }}</small></span></a></li>
+    {% empty %}<li class="vw-leer">Noch keine kommenden Buchungen.</li>{% endfor %}
+    </ul>
+    <p><a href="{% url 'verwaltung:buchungen' %}">Alle Buchungen</a></p>
+  </section>
+</div>
+{% endblock %}

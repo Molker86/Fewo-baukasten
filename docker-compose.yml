@@ -1,0 +1,39 @@
+# Lokal wie im Betrieb: PostgreSQL und der App-Container.
+#   docker compose up --build
+#   docker compose exec web python manage.py demo_daten --admin du@example.com
+# Dann: http://localhost:8080 (Plattform) und http://alpenblick.localhost:8080 (Demo-Website)
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: fewo
+      POSTGRES_USER: fewo
+      POSTGRES_PASSWORD: fewo
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fewo -d fewo"]
+      interval: 3s
+      retries: 20
+
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgres://fewo:fewo@db:5432/fewo
+      SECRET_KEY: nur-fuer-docker-compose
+      PLATTFORM_HOSTS: localhost,127.0.0.1
+      PLATTFORM_URL: http://localhost:8080
+      WEBSITE_URL_MUSTER: http://{host}:8080
+      MEDIEN_AUSLIEFERN: "1"
+      MIGRATE_ON_START: "1"
+    ports:
+      - "8080:8080"
+    volumes:
+      - medien:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db:
+  medien:

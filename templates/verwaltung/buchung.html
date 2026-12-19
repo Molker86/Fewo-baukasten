@@ -1,0 +1,77 @@
+{% extends "verwaltung/basis.html" %}{% load format %}
+{% block titel %}{{ b.name }}{% endblock %}
+{% block inhalt %}
+<p><a class="vw-zurueck" href="{% url 'verwaltung:buchungen' %}{% if b.offen %}?zeige=offen{% endif %}">Alle Buchungen</a></p>
+<header class="vw-kopf vw-kopf--zeile">
+  <h1>{{ b.name }}</h1>
+  <span class="vw-status vw-status--{{ b.status }}">{{ b.get_status_display }}</span>
+</header>
+{% if b.offen %}
+<section class="vw-block vw-entscheidung" aria-labelledby="entscheidung-titel">
+  <h2 id="entscheidung-titel">Möchten Sie zusagen?</h2>
+  {% if konflikte %}
+  <div class="vw-hinweis vw-hinweis--achtung"><p><strong>Der Zeitraum ist schon belegt:</strong> {{ konflikte|join:"; " }}. Zusagen geht erst, wenn das geklärt ist.</p></div>
+  {% else %}
+  <p class="vw-leise">Mit der Zusage bekommt {{ b.name }} sofort die Bestätigung mit Ihren Zahlungsdaten. Die Tage sind dann auf der Website und in den Portalen belegt.</p>
+  {% endif %}
+  <form method="post">{% csrf_token %}<button class="vw-knopf vw-knopf--gross" type="submit" name="aktion" value="annehmen"{% if konflikte %} disabled{% endif %}>Zusagen</button></form>
+  <form method="post" id="absagen" class="vw-absagen">
+    {% csrf_token %}
+    <label for="nachricht">Persönliche Zeile für die Absage (freiwillig)</label>
+    <textarea id="nachricht" name="nachricht" rows="3" placeholder="Zum Beispiel: Vom 20. bis 27. Juli wäre noch frei."></textarea>
+    <button class="vw-knopf vw-knopf--gefahr" type="submit" name="aktion" value="absagen">Absagen</button>
+  </form>
+</section>
+{% endif %}
+<div class="vw-spalten">
+  <section class="vw-block" aria-labelledby="aufenthalt-titel">
+    <h2 id="aufenthalt-titel">{{ b.zeitraum_text }}</h2>
+    <dl class="vw-daten">
+      <div><dt>Nächte</dt><dd>{{ b.naechte }}</dd></div>
+      <div><dt>Gäste</dt><dd>{{ b|gaeste }}</dd></div>
+      <div><dt>Wohnung</dt><dd>{{ b.wohnung.name }}</dd></div>
+      <div><dt>Nummer</dt><dd>{{ b.nummer_lesbar }}</dd></div>
+      <div><dt>E-Mail</dt><dd><a href="mailto:{{ b.email }}">{{ b.email }}</a></dd></div>
+      {% if b.telefon %}<div><dt>Telefon</dt><dd><a href="tel:{{ b.telefon|cut:' ' }}">{{ b.telefon }}</a></dd></div>{% endif %}
+    </dl>
+    {% if b.nachricht %}<h3>Nachricht</h3><blockquote class="vw-anfrage__nachricht">{{ b.nachricht|linebreaks }}</blockquote>{% endif %}
+  </section>
+  <section class="vw-block" aria-labelledby="preis-titel">
+    <h2 id="preis-titel">Preis</h2>
+    <dl class="vw-preis">
+      {% for p in posten %}<div><dt>{{ p.text }}</dt><dd>{{ p.betrag }}</dd></div>{% endfor %}
+      <div class="vw-preis__summe"><dt>Gesamtpreis</dt><dd>{{ b.gesamtpreis|euro }}</dd></div>
+      {% if b.kurbeitrag %}<div><dt>Kurbeitrag</dt><dd>{{ b.kurbeitrag|euro }}</dd></div><div class="vw-preis__summe"><dt>Zusammen</dt><dd>{{ b.zu_zahlen|euro }}</dd></div>{% endif %}
+    </dl>
+    {% if b.status == "bestaetigt" %}
+    <h3>Zahlung</h3>
+    <ul class="vw-zahlungen">
+      <li>
+        <span>Anzahlung {{ b.anzahlung|euro }}</span>
+        <form method="post">{% csrf_token %}<input type="hidden" name="aktion" value="anzahlung"><input type="hidden" name="erhalten" value="{% if b.anzahlung_erhalten %}0{% else %}1{% endif %}"><button class="vw-haken{% if b.anzahlung_erhalten %} vw-haken--an{% endif %}" type="submit" aria-pressed="{% if b.anzahlung_erhalten %}true{% else %}false{% endif %}">{% if b.anzahlung_erhalten %}Erhalten{% else %}Als erhalten markieren{% endif %}</button></form>
+      </li>
+      <li>
+        <span>Restzahlung {{ b.restzahlung|euro }}</span>
+        <form method="post">{% csrf_token %}<input type="hidden" name="aktion" value="rest"><input type="hidden" name="erhalten" value="{% if b.restzahlung_erhalten %}0{% else %}1{% endif %}"><button class="vw-haken{% if b.restzahlung_erhalten %} vw-haken--an{% endif %}" type="submit" aria-pressed="{% if b.restzahlung_erhalten %}true{% else %}false{% endif %}">{% if b.restzahlung_erhalten %}Erhalten{% else %}Als erhalten markieren{% endif %}</button></form>
+      </li>
+    </ul>
+    {% endif %}
+  </section>
+</div>
+{% if b.status == "bestaetigt" %}
+<details class="vw-block vw-storno">
+  <summary>Buchung stornieren</summary>
+  <form method="post">
+    {% csrf_token %}
+    <p class="vw-leise">Die Tage werden wieder frei und {{ b.name }} bekommt eine Nachricht. Eine Erstattung überweisen Sie selbst nach Ihren Stornobedingungen.</p>
+    <label for="storno-nachricht">Nachricht an den Gast (freiwillig)</label>
+    <textarea id="storno-nachricht" name="nachricht" rows="3"></textarea>
+    <button class="vw-knopf vw-knopf--gefahr" type="submit" name="aktion" value="stornieren">Jetzt stornieren</button>
+  </form>
+</details>
+{% endif %}
+<section class="vw-block" aria-labelledby="verlauf-titel">
+  <h2 id="verlauf-titel">Verlauf</h2>
+  <ol class="vw-verlauf">{% for eintrag in b.verlauf reversed %}<li><time>{{ eintrag.zeit|iso_zeit }}</time><span>{{ eintrag.text }}</span></li>{% endfor %}</ol>
+</section>
+{% endblock %}

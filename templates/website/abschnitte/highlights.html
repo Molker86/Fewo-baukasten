@@ -1,0 +1,8 @@
+{% if wohnung.ausstattung_liste %}
+<section class="abschnitt abschnitt--ausstattung" id="ausstattung" aria-labelledby="ausstattung-titel">
+  <div class="seite">
+    <h2 id="ausstattung-titel">Das erwartet Sie</h2>
+    <ul class="ausstattung">{% for punkt in wohnung.ausstattung_liste %}<li>{{ punkt }}</li>{% endfor %}</ul>
+  </div>
+</section>
+{% endif %}

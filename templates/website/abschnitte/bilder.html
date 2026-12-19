@@ -1,0 +1,24 @@
+{% load bilder %}{% if fotos %}
+<section class="abschnitt abschnitt--bilder" id="bilder" aria-labelledby="bilder-titel">
+  <div class="seite">
+    <h2 id="bilder-titel">Bilder</h2>
+  </div>
+  <div class="seite seite--galerie">
+    <ul class="galerie" data-galerie>
+      {% for f in fotos %}
+      <li class="galerie__eintrag">
+        <button type="button" class="galerie__knopf" data-gross="{% bild_url f.varianten 2560 %}" data-text="{{ f.bildtext }}" aria-label="Bild vergrößern{% if f.bildtext %}: {{ f.bildtext }}{% endif %}">
+          {% bild f.varianten f.bildtext sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 90vw" klasse="galerie__bild" breite=1280 fokus_x=f.fokus_x fokus_y=f.fokus_y %}
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  <dialog class="lightbox" data-lightbox aria-label="Bilder in groß">
+    <figure class="lightbox__figur"><img class="lightbox__bild" alt="" data-bild><figcaption class="lightbox__text" data-text></figcaption></figure>
+    <button type="button" class="lightbox__knopf lightbox__knopf--zu" data-zu aria-label="Schließen">×</button>
+    <button type="button" class="lightbox__knopf lightbox__knopf--zurueck" data-zurueck aria-label="Vorheriges Bild">‹</button>
+    <button type="button" class="lightbox__knopf lightbox__knopf--vor" data-vor aria-label="Nächstes Bild">›</button>
+  </dialog>
+</section>
+{% endif %}

@@ -1,0 +1,30 @@
+{% autoescape off %}{% load format %}Guten Tag {{ b.name }},
+
+Ihre Buchung bei {{ mandant.name }} ist bestätigt. Wir freuen uns auf Sie!
+
+{% include "mails/_daten.txt" %}
+
+Anreise ab {{ wohnung.anreise_ab|uhrzeit }}, Abreise bis {{ wohnung.abreise_bis|uhrzeit }}.
+
+Zahlung
+{% if alles_sofort %}  Bitte überweisen Sie den Gesamtbetrag von {{ zu_zahlen }} bis {{ anzahlung_bis|datum_lang }}.
+{% else %}  Anzahlung: {{ anzahlung }} bis {{ anzahlung_bis|datum_lang }}
+  Restzahlung: {{ restzahlung }} bis {{ rest_bis|datum_lang }}
+{% endif %}{% if mandant.iban %}
+  Kontoinhaber: {{ mandant.kontoinhaber|default:mandant.gastgeber }}
+  IBAN: {{ mandant.iban_lesbar }}{% if mandant.bic %}
+  BIC: {{ mandant.bic }}{% endif %}{% if mandant.bank %}
+  Bank: {{ mandant.bank }}{% endif %}
+  Verwendungszweck: {{ b.nummer_lesbar }}
+{% else %}
+  Die Bankverbindung bekommen Sie gesondert von {{ mandant.gastgeber|default:"uns" }}.
+{% endif %}
+Stornobedingungen: {{ storno_url }}
+
+Bei Fragen antworten Sie einfach auf diese E-Mail.
+
+Herzliche Grüße
+{{ mandant.gastgeber|default:mandant.name }}
+{{ mandant.name }}{% if mandant.telefon %}
+Telefon {{ mandant.telefon }}{% endif %}
+{% endautoescape %}

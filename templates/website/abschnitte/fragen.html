@@ -1,0 +1,11 @@
+<section class="abschnitt abschnitt--fragen" id="fragen" aria-labelledby="fragen-titel">
+  <div class="seite seite--schmal">
+    <h2 id="fragen-titel">Gut zu wissen</h2>
+    <div class="fragen">
+      {% for frage, antwort in fragen %}
+      <details><summary>{{ frage }}</summary><div class="fragen__antwort">{{ antwort|linebreaks }}</div></details>
+      {% endfor %}
+      <details><summary>Was gilt bei einer Stornierung?</summary><div class="fragen__antwort"><p>Die Bedingungen stehen auf der Seite <a href="{% url 'website:stornobedingungen' %}">Stornobedingungen</a>.</p></div></details>
+    </div>
+  </div>
+</section>

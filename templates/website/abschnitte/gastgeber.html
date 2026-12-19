@@ -1,0 +1,10 @@
+{% if mandant.gastgeber %}
+<section class="abschnitt abschnitt--gastgeber" id="gastgeber" aria-labelledby="gastgeber-titel">
+  <div class="seite seite--schmal gastgeber">
+    <h2 id="gastgeber-titel">Wir sind für Sie da</h2>
+    {% if mandant.gastgeber_satz %}<blockquote class="gastgeber__satz"><p>{{ mandant.gastgeber_satz }}</p></blockquote>{% endif %}
+    <p class="gastgeber__name">{{ mandant.gastgeber }}</p>
+    <p class="gastgeber__kontakt">{% if mandant.telefon %}<a href="tel:{{ mandant.telefon|cut:' ' }}">{{ mandant.telefon }}</a><br>{% endif %}<a href="mailto:{{ mandant.email }}">{{ mandant.email }}</a></p>
+  </div>
+</section>
+{% endif %}

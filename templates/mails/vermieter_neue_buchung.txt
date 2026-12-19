@@ -1,0 +1,16 @@
+{% autoescape off %}Neue Buchung von {{ b.name }}
+
+Die Buchung ist über die Autobuchung schon bestätigt. {{ b.name }} hat die Zahlungsdaten bekommen.
+
+{% include "mails/_daten.txt" %}
+
+Kontakt
+  E-Mail: {{ b.email }}{% if b.telefon %}
+  Telefon: {{ b.telefon }}{% endif %}
+{% if b.nachricht %}
+Nachricht
+{{ b.nachricht }}
+{% endif %}
+Alle Details:
+{{ verwaltung_url }}
+{% endautoescape %}

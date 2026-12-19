@@ -1,0 +1,10 @@
+Django>=5.2,<5.3
+django-allauth[mfa]>=65.23
+dj-database-url>=3.0
+whitenoise>=6.9
+gunicorn>=23.0
+psycopg[binary]>=3.2
+icalendar>=7.0
+Pillow>=11.0
+pillow-heif>=1.0
+django-storages[s3]>=1.14

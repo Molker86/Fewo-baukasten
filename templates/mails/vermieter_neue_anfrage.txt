@@ -1,0 +1,16 @@
+{% autoescape off %}Neue Anfrage von {{ b.name }}
+
+{% include "mails/_daten.txt" %}
+
+Kontakt
+  E-Mail: {{ b.email }}{% if b.telefon %}
+  Telefon: {{ b.telefon }}{% endif %}
+{% if b.nachricht %}
+Nachricht
+{{ b.nachricht }}
+{% endif %}
+Zusagen oder absagen mit einem Tipp:
+{{ verwaltung_url }}
+
+Wenn Sie auf diese E-Mail antworten, geht Ihre Antwort direkt an {{ b.name }}.
+{% endautoescape %}

@@ -1,0 +1,12 @@
+<li class="vw-layout{% if k.aktiv %} vw-layout--aktiv{% endif %}" data-aufbau="{{ k.aufbau }}">
+  <form method="post" action="{% url 'verwaltung:website' %}#layout">
+    {% csrf_token %}<input type="hidden" name="formular" value="layout"><input type="hidden" name="nr" value="{{ k.nr }}">
+    <button class="vw-layout__waehlen" type="submit"{% if k.aktiv %} aria-current="true"{% endif %}>
+      {% include "verwaltung/teile/skizze.html" %}
+      <span class="vw-layout__name">{{ k.nr }} {{ k.name }}</span>
+      <span class="vw-layout__info">{{ k.aufbau_name }}, {{ k.stimmung_name }}</span>
+      <span class="vw-layout__aktion">{% if k.aktiv %}Auf Ihrer Seite{% else %}Übernehmen{% endif %}</span>
+    </button>
+  </form>
+  <a class="vw-layout__vorschau" href="{{ m.vorschau_url }}?layout={{ k.nr }}" target="_blank" rel="noopener">Vorschau</a>
+</li>

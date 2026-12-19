@@ -1,0 +1,7 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Kein Zugang{% endblock %}
+{% block content %}
+<h1>Noch keine Unterkunft</h1>
+<p>Ihr Konto ist noch keiner Unterkunft zugeordnet. Bitte melden Sie sich bei Ihrem Ansprechpartner, dann schaltet er Sie frei.</p>
+<form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="vw-knopf vw-knopf--leise" type="submit">Abmelden</button></form>
+{% endblock %}

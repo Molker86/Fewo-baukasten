@@ -1,0 +1,33 @@
+{% extends "website/basis.html" %}{% load format bilder %}
+{% block titel %}{{ mandant.name }}{% if ort %} in {{ ort }}{% endif %}{% endblock %}
+{% block beschreibung %}{{ wohnungen|length }} Ferienwohnungen{% if ort %} in {{ ort }}{% endif %}{% if ab_preis %}, ab {{ ab_preis|euro }} pro Nacht{% endif %}. Freie Termine und Gesamtpreis direkt online.{% endblock %}
+{% block kopfzusatz %}<link rel="canonical" href="{{ kanonisch }}">{% endblock %}
+{% block inhalt %}
+{% include "website/teile/hero.html" %}
+{% if mandant.willkommen and d.aufbau != "almbrief" %}
+<section class="abschnitt abschnitt--willkommen" aria-labelledby="willkommen-titel">
+  <div class="seite seite--schmal">
+    <h2 id="willkommen-titel">Willkommen</h2>
+    <div class="fliesstext">{{ mandant.willkommen|linebreaks }}</div>
+  </div>
+</section>
+{% endif %}
+<section class="abschnitt" id="wohnungen" aria-labelledby="wohnungen-titel">
+  <div class="seite">
+    <h2 id="wohnungen-titel">Unsere Wohnungen</h2>
+    <ul class="wohnungen">
+      {% for w in wohnungen %}
+      <li class="wohnungen__eintrag">
+        <a href="{% url 'website:wohnung' w.slug %}">
+          {% with foto=w.fotos.all.0 %}{% if foto %}{% bild foto.varianten foto.bildtext sizes="(min-width: 48rem) 50vw, 100vw" klasse="wohnungen__bild" %}{% endif %}{% endwith %}
+          <h3>{{ w.name }}</h3>
+          <p>{{ w.kurztext }}</p>
+          <p class="wohnungen__preis">bis {{ w.max_gaeste }} Gäste, ab <strong>{{ w.ab_preis|euro }}</strong> pro Nacht</p>
+          <span class="knopf knopf--leise knopf--klein wohnungen__knopf">Ansehen und freie Termine</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

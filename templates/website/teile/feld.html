@@ -1,0 +1,5 @@
+<div class="feld{% if feld.errors %} feld--fehler{% endif %}">
+  <label for="{{ feld.id_for_label }}">{{ feld.label }}{% if not feld.field.required %} <span class="feld__optional">(freiwillig)</span>{% endif %}</label>
+  {{ feld }}
+  {% for fehler in feld.errors %}<p class="feld__fehler">{{ fehler }}</p>{% endfor %}
+</div>

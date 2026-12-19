@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block head_title %}{% endblock head_title %} | {{ PLATTFORM_NAME }}</title>
+<link rel="stylesheet" href="{% static 'css/verwaltung.css' %}">
+{% block extra_head %}{% endblock extra_head %}
+</head>
+<body class="vw vw--konto">
+<main class="vw-konto-seite">
+  <p class="vw-konto-seite__marke">{{ PLATTFORM_NAME }}</p>
+  <div class="vw-konto-karte">
+    {% if messages %}{% for m in messages %}<p class="vw-meldung vw-meldung--{{ m.tags }}">{{ m }}</p>{% endfor %}{% endif %}
+    {% block body %}{% block content %}{% endblock content %}{% endblock body %}
+  </div>
+  {% if user.is_authenticated %}<p class="vw-konto-seite__zurueck"><a href="{% url 'verwaltung:start' %}">Zurück zur Verwaltung</a></p>{% endif %}
+</main>
+{% block extra_body %}{% endblock extra_body %}
+</body>
+</html>

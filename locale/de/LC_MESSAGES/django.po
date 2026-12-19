@@ -1,0 +1,130 @@
+# Eigene Übersetzungen des FeWo-Baukastens.
+# Vor allem: die Texte von django-allauth in der Sie-Form, passend zum Rest der Verwaltung.
+# Nach einer Änderung: python scripts/mo_bauen.py
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "You cannot remove your primary email address."
+msgstr "Sie können Ihre primäre E-Mail-Adresse nicht löschen."
+
+msgid "Please type your current password."
+msgstr "Bitte geben Sie Ihr aktuelles Passwort ein."
+
+#, python-format
+msgid "You cannot add more than %d email addresses."
+msgstr "Sie können nicht mehr als %d E-Mail-Adressen hinzufügen."
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "Zu viele gescheiterte Anmeldeversuche. Bitte versuchen Sie es später noch einmal."
+
+msgid "Your primary email address must be verified."
+msgstr "Ihre primäre E-Mail-Adresse muss bestätigt werden."
+
+msgid "Username can not be used. Please use other username."
+msgstr "Dieser Anmeldename geht nicht. Bitte wählen Sie einen anderen."
+
+msgid "Please select only one."
+msgstr "Bitte wählen Sie nur eine aus."
+
+msgid "Be patient, you are sending too many requests."
+msgstr "Bitte haben Sie einen Moment Geduld, es kamen zu viele Anfragen."
+
+msgid "You must type the same password each time."
+msgstr "Bitte geben Sie zweimal dasselbe Passwort ein."
+
+msgid "You must type the same email each time."
+msgstr "Bitte geben Sie zweimal dieselbe E-Mail-Adresse ein."
+
+msgid "Do you really want to remove the selected email address?"
+msgstr "Möchten Sie die ausgewählte E-Mail-Adresse wirklich entfernen?"
+
+#, python-format
+msgid "Thank you for using %(site_name)s!\n%(site_domain)s"
+msgstr "Vielen Dank, dass Sie %(site_name)s nutzen!\n%(site_domain)s"
+
+msgid "Please Confirm Your Email Address"
+msgstr "Bitte bestätigen Sie Ihre E-Mail-Adresse"
+
+msgid "Your password has been changed."
+msgstr "Ihr Passwort wurde geändert."
+
+#, python-format
+msgid "In case you forgot, your username is %(username)s."
+msgstr "Falls Sie ihn vergessen haben: Ihr Anmeldename lautet %(username)s."
+
+msgid "Your email address is still pending verification."
+msgstr "Ihre E-Mail-Adresse ist noch nicht bestätigt."
+
+msgid "Are you sure you want to sign out?"
+msgstr "Möchten Sie sich wirklich abmelden?"
+
+#, python-format
+msgid "You cannot remove your primary email address (%(email)s)."
+msgstr "Sie können Ihre primäre E-Mail-Adresse (%(email)s) nicht löschen."
+
+#, python-format
+msgid "You have confirmed %(email)s."
+msgstr "Sie haben die Adresse %(email)s bestätigt."
+
+msgid "You have signed out."
+msgstr "Sie haben sich abgemeldet."
+
+msgid "Please contact us if you have any trouble resetting your password."
+msgstr "Wenn das Zurücksetzen nicht klappt, melden Sie sich bitte bei uns."
+
+msgid "Your password is now changed."
+msgstr "Ihr Passwort ist jetzt geändert."
+
+msgid "Your phone number is still pending verification."
+msgstr "Ihre Telefonnummer ist noch nicht bestätigt."
+
+#, python-format
+msgid "You are already logged in as %(user_display)s."
+msgstr "Sie sind bereits als %(user_display)s angemeldet."
+
+msgid "Verify Your Email Address"
+msgstr "Bestätigen Sie Ihre E-Mail-Adresse"
+
+msgid "You are about to generate a new set of recovery codes for your account."
+msgstr "Sie erzeugen gleich neue Wiederherstellungscodes für Ihr Konto."
+
+msgid "You are about to deactivate authenticator app based authentication. Are you sure?"
+msgstr "Sie schalten gleich die Anmeldung mit der Authenticator-App ab. Sind Sie sicher?"
+
+msgid "Sign In"
+msgstr "Anmelden"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+#, python-format
+msgid "If you have not created an account yet, then please %(link)ssign up%(end_link)s first."
+msgstr "Sie haben noch kein Konto? Dann %(link)sregistrieren%(end_link)s Sie sich bitte zuerst."
+
+#, python-format
+msgid "Already have an account? Then please %(link)ssign in%(end_link)s."
+msgstr "Sie haben schon ein Konto? Dann %(link)smelden Sie sich hier an%(end_link)s."
+
+msgid "Forgotten your password? Enter your email address below, and we'll send you an email allowing you to reset it."
+msgstr "Passwort vergessen? Geben Sie unten Ihre E-Mail-Adresse ein. Wir schicken Ihnen dann einen Link, mit dem Sie ein neues Passwort festlegen."
+
+msgid "We have sent you an email. If you have not received it please check your spam folder. Otherwise contact us if you do not receive it in a few minutes."
+msgstr "Wir haben Ihnen eine E-Mail geschickt. Falls sie nicht ankommt, schauen Sie bitte auch im Spam-Ordner nach. Ist sie nach ein paar Minuten noch nicht da, melden Sie sich bitte bei uns."
+
+#, python-format
+msgid "The password reset link was invalid, possibly because it has already been used.  Please request a <a href=\"%(passwd_reset_url)s\">new password reset</a>."
+msgstr "Der Link zum Zurücksetzen ist ungültig, wahrscheinlich wurde er schon benutzt. Bitte fordern Sie einen <a href=\"%(passwd_reset_url)s\">neuen Link</a> an."
+
+msgid "You're receiving this email because you or someone else has requested a password reset for your user account.\nIt can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+msgstr "Sie bekommen diese E-Mail, weil Sie oder jemand anderes ein neues Passwort für Ihr Konto angefordert hat.\nFalls Sie das nicht waren, können Sie diese E-Mail einfach ignorieren. Mit dem folgenden Link legen Sie ein neues Passwort fest."
+
+#, python-format
+msgid "Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email address for user %(user_display)s."
+msgstr "Bitte bestätigen Sie, dass <a href=\"mailto:%(email)s\">%(email)s</a> eine E-Mail-Adresse von %(user_display)s ist."
+
+#, python-format
+msgid "This email confirmation link expired or is invalid. Please <a href=\"%(email_url)s\">issue a new email confirmation request</a>."
+msgstr "Dieser Bestätigungslink ist abgelaufen oder ungültig. Bitte fordern Sie eine <a href=\"%(email_url)s\">neue Bestätigungs-E-Mail</a> an."

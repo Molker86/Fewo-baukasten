@@ -1,0 +1,25 @@
+{% extends "website/basis.html" %}{% load format bilder %}
+{% block titel %}{{ wohnung.name }}{% if wohnung.ort %} in {{ wohnung.ort }}{% endif %}{% endblock %}
+{% block beschreibung %}{{ wohnung.kurztext|default:wohnung.name }}. Bis {{ wohnung.max_gaeste }} Gäste, ab {{ wohnung.ab_preis|euro }} pro Nacht. Freie Termine und Gesamtpreis direkt online.{% endblock %}
+{% block kopfzusatz %}
+<link rel="canonical" href="{{ kanonisch }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ wohnung.name }}">
+<meta property="og:description" content="{{ wohnung.kurztext }}">
+{% if og_bild %}<meta property="og:image" content="{{ og_bild }}">{% endif %}
+<script type="application/ld+json">{{ json_ld }}</script>
+{% endblock %}
+{% block nav %}{% for anker, text in nav %}<a class="kopf__link" href="#{{ anker }}">{{ text }}</a>
+    {% endfor %}{% if mehrere_wohnungen %}<a class="kopf__link" href="{% url 'website:start' %}#wohnungen">Alle Wohnungen</a>
+    {% endif %}<a class="knopf knopf--klein kopf__knopf" href="#buchen">Freie Termine</a>{% endblock %}
+{% block body_klasse %}hat-leiste{% endblock %}
+{% block inhalt %}
+{% include "website/teile/hero.html" %}
+{% for abschnitt in d.abschnitte %}{% include "website/abschnitte/"|add:abschnitt|add:".html" %}{% endfor %}
+{% endblock %}
+{% block leiste %}
+<div class="leiste" data-leiste>
+  <p class="leiste__preis">ab <strong>{{ wohnung.ab_preis|euro }}</strong> pro Nacht</p>
+  <a class="knopf" href="#buchen">Freie Termine</a>
+</div>
+{% endblock %}

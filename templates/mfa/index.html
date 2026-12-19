@@ -1,0 +1,43 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Anmeldung absichern{% endblock head_title %}
+{% block content %}
+<h1>Anmeldung in zwei Schritten</h1>
+<p class="vw-leise">Nach dem Passwort fragt die Verwaltung noch nach einem zweiten Nachweis. So kommt niemand an Ihre Buchungen und Gästedaten, auch wenn jemand Ihr Passwort kennt. Eine der beiden Möglichkeiten reicht.</p>
+
+<section class="vw-faktor" aria-labelledby="faktor-passkey">
+  <h2 id="faktor-passkey">Passkey <span class="vw-status vw-status--bestaetigt">empfohlen</span></h2>
+  <p>Mit Fingerabdruck, Gesichtserkennung oder der Handy-PIN. Es gibt nichts abzutippen.</p>
+  {% if authenticators.webauthn %}
+  <p><strong>Eingerichtet:</strong> {{ authenticators.webauthn|length }} {% if authenticators.webauthn|length == 1 %}Passkey{% else %}Passkeys{% endif %}.</p>
+  <p class="vw-aktionen"><a class="vw-knopf vw-knopf--leise" href="{% url 'mfa_list_webauthn' %}">Passkeys verwalten</a></p>
+  {% else %}
+  <p class="vw-aktionen"><a class="vw-knopf" href="{% url 'mfa_add_webauthn' %}">Passkey einrichten</a></p>
+  {% endif %}
+</section>
+
+<section class="vw-faktor" aria-labelledby="faktor-app">
+  <h2 id="faktor-app">Code aus einer App</h2>
+  <p>Eine App wie Google Authenticator oder Microsoft Authenticator zeigt alle 30 Sekunden einen neuen sechsstelligen Code.</p>
+  {% if authenticators.totp %}
+  <p><strong>Eingerichtet.</strong></p>
+  <p class="vw-aktionen"><a class="vw-knopf vw-knopf--text" href="{% url 'mfa_deactivate_totp' %}">App abmelden</a></p>
+  {% else %}
+  <p class="vw-aktionen"><a class="vw-knopf vw-knopf--leise" href="{% url 'mfa_activate_totp' %}">App einrichten</a></p>
+  {% endif %}
+</section>
+
+{% if is_mfa_enabled %}
+<section class="vw-faktor" aria-labelledby="faktor-notfall">
+  <h2 id="faktor-notfall">Notfall-Codes</h2>
+  <p>Falls das Handy verloren geht, kommen Sie mit einem dieser Codes einmalig hinein. Am besten ausdrucken und zu den Unterlagen legen.</p>
+  <p class="vw-aktionen">
+    {% if authenticators.recovery_codes %}
+    <a class="vw-knopf vw-knopf--leise" href="{% url 'mfa_view_recovery_codes' %}">Codes ansehen</a>
+    <a class="vw-knopf vw-knopf--leise" href="{% url 'mfa_download_recovery_codes' %}">Herunterladen</a>
+    {% endif %}
+    <a class="vw-knopf vw-knopf--text" href="{% url 'mfa_generate_recovery_codes' %}">Neue Codes erzeugen</a>
+  </p>
+</section>
+{% endif %}
+<p class="vw-faktor"><a href="{% url 'account_change_password' %}">Passwort ändern</a></p>
+{% endblock content %}

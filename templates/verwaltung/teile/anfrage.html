@@ -1,0 +1,15 @@
+{% load format %}
+<article class="vw-anfrage">
+  <div class="vw-anfrage__kopf">
+    <h3><a href="{% url 'verwaltung:buchung' b.pk %}">{{ b.name }}</a></h3>
+    <span class="vw-status vw-status--angefragt">Anfrage</span>
+  </div>
+  <p class="vw-anfrage__zeitraum">{{ b.zeitraum_text }}, {{ b.naechte }} Nächte</p>
+  <p class="vw-leise">{{ b|gaeste }}, {{ b.wohnung.name }}. Zusammen {{ b.zu_zahlen|euro }}.</p>
+  {% if b.nachricht %}<blockquote class="vw-anfrage__nachricht">{{ b.nachricht|truncatewords:40 }}</blockquote>{% endif %}
+  <form method="post" action="{% url 'verwaltung:buchung' b.pk %}" class="vw-aktionen">
+    {% csrf_token %}<input type="hidden" name="weiter" value="{{ request.get_full_path }}">
+    <button class="vw-knopf" type="submit" name="aktion" value="annehmen">Zusagen</button>
+    <a class="vw-knopf vw-knopf--leise" href="{% url 'verwaltung:buchung' b.pk %}#absagen">Absagen</a>
+  </form>
+</article>

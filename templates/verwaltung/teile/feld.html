@@ -1,0 +1,6 @@
+<div class="vw-feld{% if feld.errors %} vw-feld--fehler{% endif %}">
+  <label for="{{ feld.id_for_label }}">{{ feld.label }}</label>
+  {{ feld }}
+  {% if feld.help_text %}<p class="vw-feld__hilfe">{{ feld.help_text }}</p>{% endif %}
+  {% for fehler in feld.errors %}<p class="vw-feld__fehler">{{ fehler }}</p>{% endfor %}
+</div>

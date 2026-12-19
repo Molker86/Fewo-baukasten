@@ -1,0 +1,10 @@
+{% load format %}Zeitraum: {{ b.zeitraum_text }} ({{ b.naechte }} Nächte)
+Gäste: {{ b|gaeste }}
+Wohnung: {{ wohnung.name }}
+Nummer: {{ b.nummer_lesbar }}
+
+Preis
+{% for p in posten %}  {{ p.text }}: {{ p.betrag }}
+{% endfor %}  Gesamtpreis: {{ gesamtpreis }}{% if kurbeitrag %}
+  Kurbeitrag: {{ kurbeitrag }}
+  Zusammen: {{ zu_zahlen }}{% endif %}

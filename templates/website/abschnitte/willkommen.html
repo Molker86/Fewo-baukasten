@@ -1,0 +1,15 @@
+<section class="abschnitt abschnitt--willkommen" id="willkommen" aria-labelledby="willkommen-titel">
+  <div class="seite seite--zweispaltig">
+    <div class="fliesstext">
+      <h2 id="willkommen-titel">Willkommen</h2>
+      {% if mandant.willkommen %}{{ mandant.willkommen|linebreaks }}{% endif %}
+      {% if wohnung.beschreibung %}{{ wohnung.beschreibung|linebreaks }}{% endif %}
+    </div>
+    <dl class="eckdaten">
+      <div><dt>Gäste</dt><dd>bis {{ wohnung.max_gaeste }}</dd></div>
+      <div><dt>Schlafzimmer</dt><dd>{{ wohnung.schlafzimmer }}</dd></div>
+      {% if wohnung.flaeche_m2 %}<div><dt>Fläche</dt><dd>{{ wohnung.flaeche_m2 }} m²</dd></div>{% endif %}
+      <div><dt>Hunde</dt><dd>{% if wohnung.haustiere_erlaubt %}willkommen{% else %}leider nicht{% endif %}</dd></div>
+    </dl>
+  </div>
+</section>

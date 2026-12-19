@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Styleguide | {{ PLATTFORM_NAME }}</title>
+<link rel="stylesheet" href="{% static 'css/website.css' %}">
+<link rel="stylesheet" href="{% static 'css/verwaltung.css' %}">
+</head>
+<body class="vw vw--styleguide">
+<main class="vw-styleguide">
+  <header class="vw-kopf">
+    <h1>Styleguide und Layouts</h1>
+    <p class="vw-leise">Fünf Stimmungen und zehn Grundaufbauten ergeben 50 Layouts. Alles hier ist aus demselben CSS gebaut wie die Websites.{% if demo %} Ein Klick auf „Vorschau“ zeigt das Layout mit der Demo-Wohnung.{% endif %}</p>
+  </header>
+  <section class="vw-block" aria-labelledby="stimmungen-titel">
+    <h2 id="stimmungen-titel">Stimmungen</h2>
+    <div class="sg-stimmungen">
+      {% for schluessel, s in stimmungen.items %}
+      <article class="sg-stimmung" data-stimmung="{{ schluessel }}">
+        <p class="sg-stimmung__titel">{{ s.name }}</p>
+        <p class="sg-stimmung__text">{{ s.kurz }}. Titel in {{ s.schrift_titel }}, Text in {{ s.schrift_text }}.</p>
+        <ul class="sg-farben">{% for farbe in s.farben %}<li style="--farbe: {{ farbe }}"><span></span>{{ farbe }}</li>{% endfor %}</ul>
+        <p><span class="knopf knopf--klein">Freie Termine ansehen</span></p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% for g in gruppen %}
+  <section class="vw-block" aria-labelledby="g-{{ g.schluessel }}">
+    <h2 id="g-{{ g.schluessel }}">{{ g.name }}</h2>
+    <p class="vw-leise">{{ g.kurz }}</p>
+    <ul class="vw-layouts">
+      {% for k in g.layouts %}
+      <li class="vw-layout">
+        <div class="vw-layout__waehlen">{% include "verwaltung/teile/skizze.html" %}
+          <span class="vw-layout__name">{{ k.nr }} {{ k.name }}</span>
+          <span class="vw-layout__info">{{ k.stimmung_name }}, Bilder als {{ k.bilder_name }}, Folge {{ k.folge_name }}</span>
+        </div>
+        {% if demo %}<a class="vw-layout__vorschau" href="{{ demo.vorschau_url }}?layout={{ k.nr }}">Vorschau</a>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</main>
+</body>
+</html>

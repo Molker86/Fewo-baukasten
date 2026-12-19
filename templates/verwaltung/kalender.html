@@ -1,0 +1,56 @@
+{% extends "verwaltung/basis.html" %}{% load format %}
+{% block titel %}Kalender{% endblock %}
+{% block inhalt %}
+<header class="vw-kopf vw-kopf--zeile">
+  <h1>Kalender</h1>
+  {% if wohnungen|length > 1 %}
+  <form method="get" class="vw-auswahl"><label class="vw-unsichtbar" for="wohnung">Wohnung</label>
+    <select id="wohnung" name="wohnung" data-auto-absenden>{% for w in wohnungen %}<option value="{{ w.pk }}"{% if w.pk == gewaehlt.pk %} selected{% endif %}>{{ w.name }}</option>{% endfor %}</select>
+    <input type="hidden" name="monat" value="{{ monat }}"><noscript><button class="vw-knopf vw-knopf--leise">Zeigen</button></noscript>
+  </form>
+  {% endif %}
+</header>
+<section class="vw-block vw-block--kalender">
+  <div class="vw-monatskopf">
+    <a class="vw-rund" href="?wohnung={{ gewaehlt.pk }}&amp;monat={{ vorher }}" aria-label="Früherer Monat">‹</a>
+    <h2>{{ monat_name }}</h2>
+    <a class="vw-rund" href="?wohnung={{ gewaehlt.pk }}&amp;monat={{ nachher }}" aria-label="Späterer Monat">›</a>
+  </div>
+  <table class="vw-kalender" data-vw-kalender>
+    <thead><tr>{% for t in wochentage %}<th scope="col">{{ t }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for woche in wochen %}<tr>{% for tag in woche %}<td>{% if tag %}
+      {% if tag.art == "gebucht" %}<a class="vw-tag vw-tag--gebucht{% if tag.vergangen %} vw-tag--vergangen{% endif %}{% if tag.heute %} vw-tag--heute{% endif %}" href="{% url 'verwaltung:buchung' tag.info.buchung.pk %}" aria-label="{{ tag.tag|datum_lang }}, gebucht von {{ tag.info.buchung.name }}"><span class="vw-tag__zahl">{{ tag.tag.day }}</span>{% if tag.anreise %}<span class="vw-tag__name">{{ tag.info.buchung.name }}</span>{% endif %}</a>
+      {% elif tag.art == "angefragt" %}<a class="vw-tag vw-tag--angefragt{% if tag.heute %} vw-tag--heute{% endif %}" href="{% url 'verwaltung:buchung' tag.info.anfragen.0.pk %}" aria-label="{{ tag.tag|datum_lang }}, offene Anfrage"><span class="vw-tag__zahl">{{ tag.tag.day }}</span><span class="vw-tag__name">Anfrage</span></a>
+      {% elif tag.art == "frei" and not tag.vergangen %}<button type="button" class="vw-tag vw-tag--frei{% if tag.heute %} vw-tag--heute{% endif %}" data-tag="{{ tag.tag|date:'Y-m-d' }}" aria-label="{{ tag.tag|datum_lang }}, frei. Zum Sperren auswählen"><span class="vw-tag__zahl">{{ tag.tag.day }}</span></button>
+      {% else %}<span class="vw-tag vw-tag--{{ tag.art }}{% if tag.vergangen %} vw-tag--vergangen{% endif %}{% if tag.heute %} vw-tag--heute{% endif %}"><span class="vw-tag__zahl">{{ tag.tag.day }}</span>{% if tag.art == "portal" %}<span class="vw-tag__name">{{ tag.info.sperre.fremdkalender.name }}</span>{% elif tag.art == "gesperrt" %}<span class="vw-tag__name">Gesperrt</span>{% endif %}</span>{% endif %}
+    {% endif %}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  <ul class="vw-legende">
+    <li><span class="vw-muster vw-muster--frei"></span>frei</li>
+    <li><span class="vw-muster vw-muster--gebucht"></span>gebucht</li>
+    <li><span class="vw-muster vw-muster--angefragt"></span>Anfrage</li>
+    <li><span class="vw-muster vw-muster--gesperrt"></span>von Ihnen gesperrt</li>
+    <li><span class="vw-muster vw-muster--portal"></span>aus einem Portal</li>
+  </ul>
+</section>
+<section class="vw-block" id="sperren" aria-labelledby="sperren-titel">
+  <h2 id="sperren-titel">Tage sperren</h2>
+  <p class="vw-leise" data-sperr-hinweis>Tippen Sie im Kalender auf den ersten und den letzten Tag, oder tragen Sie die Tage hier ein.</p>
+  <form method="post" class="vw-formular vw-formular--zeile">
+    {% csrf_token %}<input type="hidden" name="wohnung" value="{{ gewaehlt.pk }}"><input type="hidden" name="monat" value="{{ monat }}">
+    {% include "verwaltung/teile/feld.html" with feld=form.erster_tag %}
+    {% include "verwaltung/teile/feld.html" with feld=form.letzter_tag %}
+    {% include "verwaltung/teile/feld.html" with feld=form.grund %}
+    <button class="vw-knopf" type="submit">Sperren</button>
+  </form>
+  {% if sperren %}
+  <h3>Ihre Sperren</h3>
+  <ul class="vw-liste">
+    {% for s in sperren %}<li class="vw-zeile vw-zeile--statisch"><span class="vw-zeile__haupt">{% zeitraum s.von s.letzter_tag %}<small>{{ s.grund|default:"ohne Grund" }}</small></span>
+      <form method="post">{% csrf_token %}<input type="hidden" name="aktion" value="freigeben"><input type="hidden" name="sperre" value="{{ s.pk }}"><input type="hidden" name="wohnung" value="{{ gewaehlt.pk }}"><input type="hidden" name="monat" value="{{ monat }}"><button class="vw-knopf vw-knopf--leise" type="submit">Freigeben</button></form></li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}
